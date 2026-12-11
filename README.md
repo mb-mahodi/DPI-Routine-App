@@ -8,6 +8,9 @@ An official, modern Android application for **Daffodil Polytechnic Institute (DP
 
 ![description](app-poto1.jpeg)
 
+![description](app-poto2.jpeg)
+
+
 ---
 
 
