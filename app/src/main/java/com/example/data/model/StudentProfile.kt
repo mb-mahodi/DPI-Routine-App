@@ -13,5 +13,6 @@ data class StudentProfile(
     val email: String = "mahodibilla106@gmail.com",
     val phone: String = "+8801713-493158",
     val sessionYear: String = "2026-2027",
-    val guideTeacher: String = "Eng. Abdullah Al Nisat (Eng. Nisat Sir)"
+    val guideTeacher: String = "Eng. Abdullah Al Nisat (Eng. Nisat Sir)",
+    val profileImageUri: String? = null
 )

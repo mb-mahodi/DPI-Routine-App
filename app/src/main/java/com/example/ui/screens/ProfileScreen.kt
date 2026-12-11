@@ -25,6 +25,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import com.example.data.model.StudentProfile
 import com.example.ui.RoutineViewModel
 import com.example.ui.theme.*
@@ -39,6 +44,19 @@ fun ProfileScreen(
     val routineState by viewModel.routineState.collectAsState()
     val context = LocalContext.current
     var showEditDialog by remember { mutableStateOf(false) }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val flag = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                context.contentResolver.takePersistableUriPermission(uri, flag)
+            } catch (_: Exception) {}
+            viewModel.updateStudentProfile(profile.copy(profileImageUri = uri.toString()))
+            Toast.makeText(context, "Profile picture updated! 📸", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     fun copyToClipboard(label: String, text: String) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -192,24 +210,64 @@ fun ProfileScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = BoldBlack,
-                            modifier = Modifier.size(64.dp)
+                        Box(
+                            modifier = Modifier
+                                .size(66.dp)
+                                .clickable {
+                                    photoPickerLauncher.launch(
+                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                    )
+                                }
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                val initials = profile.name.split(" ")
-                                    .filter { it.isNotEmpty() }
-                                    .take(2)
-                                    .map { it.first() }
-                                    .joinToString("")
-                                    .ifEmpty { "ET" }
-                                Text(
-                                    text = initials,
-                                    color = Color.White,
-                                    fontSize = 22.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
+                            Surface(
+                                shape = CircleShape,
+                                color = BoldBlack,
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    if (!profile.profileImageUri.isNullOrBlank()) {
+                                        AsyncImage(
+                                            model = profile.profileImageUri,
+                                            contentDescription = "Profile Picture",
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .clip(CircleShape),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        val initials = profile.name.split(" ")
+                                            .filter { it.isNotEmpty() }
+                                            .take(2)
+                                            .map { it.first() }
+                                            .joinToString("")
+                                            .ifEmpty { "ET" }
+                                        Text(
+                                            text = initials,
+                                            color = Color.White,
+                                            fontSize = 22.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Camera button overlay
+                            Surface(
+                                shape = CircleShape,
+                                color = Color(0xFF2563EB),
+                                shadowElevation = 2.dp,
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .align(Alignment.BottomEnd)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Default.CameraAlt,
+                                        contentDescription = "Edit Profile Picture",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                }
                             }
                         }
 
@@ -278,7 +336,7 @@ fun ProfileScreen(
                     // Roll Copyable Chip
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = SoftBackground,
+                        color = SoftChipBackground,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { copyToClipboard("Roll No", profile.rollNo) }
@@ -664,13 +722,26 @@ fun EditProfileDialog(
     onDismiss: () -> Unit,
     onSave: (StudentProfile) -> Unit
 ) {
+    val context = LocalContext.current
     var name by remember { mutableStateOf(currentProfile.name) }
     var roll by remember { mutableStateOf(currentProfile.rollNo) }
     var session by remember { mutableStateOf(currentProfile.sessionYear) }
     var shift by remember { mutableStateOf(currentProfile.shift) }
     var group by remember { mutableStateOf(currentProfile.group) }
-    var phone by remember { mutableStateOf(currentProfile.phone) }
     var email by remember { mutableStateOf(currentProfile.email) }
+    var profileImageUri by remember { mutableStateOf(currentProfile.profileImageUri) }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val flag = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                context.contentResolver.takePersistableUriPermission(uri, flag)
+            } catch (_: Exception) {}
+            profileImageUri = uri.toString()
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -688,6 +759,101 @@ fun EditProfileDialog(
                     .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                // Profile Avatar Editor Row
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(64.dp)
+                            .clickable {
+                                photoPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            }
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = BoldBlack,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                if (!profileImageUri.isNullOrBlank()) {
+                                    AsyncImage(
+                                        model = profileImageUri,
+                                        contentDescription = "Avatar Preview",
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    val initials = name.split(" ")
+                                        .filter { it.isNotEmpty() }
+                                        .take(2)
+                                        .map { it.first() }
+                                        .joinToString("")
+                                        .ifEmpty { "ET" }
+                                    Text(
+                                        text = initials,
+                                        color = Color.White,
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+
+                        Surface(
+                            shape = CircleShape,
+                            color = Color(0xFF2563EB),
+                            modifier = Modifier
+                                .size(22.dp)
+                                .align(Alignment.BottomEnd)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.CameraAlt,
+                                    contentDescription = "Choose Photo",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                photoPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Choose Photo", fontSize = 12.sp)
+                        }
+
+                        if (!profileImageUri.isNullOrBlank()) {
+                            TextButton(
+                                onClick = { profileImageUri = null },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Text("Remove Photo", fontSize = 11.sp, color = Color(0xFFEF4444))
+                            }
+                        }
+                    }
+                }
+
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -738,15 +904,6 @@ fun EditProfileDialog(
                 }
 
                 OutlinedTextField(
-                    value = phone,
-                    onValueChange = { phone = it },
-                    label = { Text("Phone Number") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp)
-                )
-
-                OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
                     label = { Text("Institutional Email") },
@@ -766,8 +923,8 @@ fun EditProfileDialog(
                             sessionYear = session.trim().ifEmpty { currentProfile.sessionYear },
                             shift = shift.trim().ifEmpty { currentProfile.shift },
                             group = group.trim().ifEmpty { currentProfile.group },
-                            phone = phone.trim().ifEmpty { currentProfile.phone },
-                            email = email.trim().ifEmpty { currentProfile.email }
+                            email = email.trim().ifEmpty { currentProfile.email },
+                            profileImageUri = profileImageUri
                         )
                     )
                 },

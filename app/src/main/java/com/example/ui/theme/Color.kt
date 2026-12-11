@@ -8,7 +8,8 @@ val BoldBlackNav = Color(0xFF18191D)
 val DarkPill = Color(0xFF1E2024)
 
 // Soft Clean Backgrounds
-val SoftBackground = Color(0xFFF7F8FA)
+val SoftBackground = Color.Transparent
+val SoftChipBackground = Color(0xFFF3F4F6)
 val PureWhite = Color(0xFFFFFFFF)
 val MutedText = Color(0xFF6B7280)
 val DarkText = Color(0xFF111827)
@@ -51,3 +52,7 @@ val BentoGradGreen1 = Color(0xFF10B981)
 val BentoGradGreen2 = Color(0xFF047857)
 val BentoGradPurple1 = Color(0xFF8B5CF6)
 val BentoGradPurple2 = Color(0xFF6D28D9)
+
+// Custom Bubbles Color
+val Bubbles = Color(0xFFE6FAFF)
+

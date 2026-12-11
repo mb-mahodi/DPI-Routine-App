@@ -453,7 +453,7 @@ fun ModernSubjectCard(
             // Marks Breakdown Table
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = SoftBackground,
+                color = SoftChipBackground,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
@@ -736,7 +736,7 @@ fun ModernBtebGpaCalculator(subjects: List<Subject>) {
                     Box {
                         Surface(
                             shape = RoundedCornerShape(14.dp),
-                            color = SoftBackground,
+                            color = SoftChipBackground,
                             modifier = Modifier.clickable { expandedMenu = true }
                         ) {
                             Row(

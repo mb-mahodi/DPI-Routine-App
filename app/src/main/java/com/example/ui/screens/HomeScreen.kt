@@ -30,7 +30,6 @@ fun HomeScreen(
     viewModel: RoutineViewModel,
     onNavigateToTimetable: () -> Unit,
     onNavigateToSubjects: () -> Unit = {},
-    onNavigateToTeachers: () -> Unit = {},
     onNavigateToProfile: () -> Unit = {}
 ) {
     val routineState by viewModel.routineState.collectAsState()
@@ -174,18 +173,29 @@ fun HomeScreen(
                             shadowElevation = 2.dp
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                val initials = profile.name.split(" ")
-                                    .filter { it.isNotEmpty() }
-                                    .take(2)
-                                    .map { it.first() }
-                                    .joinToString("")
-                                    .ifEmpty { "ET" }
-                                Text(
-                                    text = initials,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 17.sp
-                                )
+                                if (!profile.profileImageUri.isNullOrBlank()) {
+                                    coil.compose.AsyncImage(
+                                        model = profile.profileImageUri,
+                                        contentDescription = "Profile Picture",
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(CircleShape),
+                                        contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                                    )
+                                } else {
+                                    val initials = profile.name.split(" ")
+                                        .filter { it.isNotEmpty() }
+                                        .take(2)
+                                        .map { it.first() }
+                                        .joinToString("")
+                                        .ifEmpty { "ET" }
+                                    Text(
+                                        text = initials,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 17.sp
+                                    )
+                                }
                             }
                         }
 
@@ -359,7 +369,7 @@ fun HomeScreen(
         item {
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = PureWhite,
+                color = Bubbles,
                 shadowElevation = 1.dp,
                 modifier = Modifier
                     .fillMaxWidth()

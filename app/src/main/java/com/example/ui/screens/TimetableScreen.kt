@@ -143,7 +143,7 @@ fun TimetableScreen(
 
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = if (isCurrentSelected) BoldBlack else SoftBackground,
+                        color = if (isCurrentSelected) BoldBlack else SoftChipBackground,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)

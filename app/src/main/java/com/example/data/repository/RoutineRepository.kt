@@ -119,6 +119,7 @@ class RoutineRepository(private val context: Context) {
             .putString("profile_phone", profile.phone)
             .putString("profile_email", profile.email)
             .putString("profile_session", profile.sessionYear)
+            .putString("profile_image_uri", profile.profileImageUri)
             .apply()
     }
 
@@ -243,7 +244,8 @@ class RoutineRepository(private val context: Context) {
             email = prefs.getString("profile_email", "mahodibilla106@gmail.com") ?: "mahodibilla106@gmail.com",
             phone = prefs.getString("profile_phone", "+8801713-493158") ?: "+8801713-493158",
             sessionYear = prefs.getString("profile_session", "2026-2027") ?: "2026-2027",
-            guideTeacher = "Eng. Abdullah Al Nisat (0177235524)"
+            guideTeacher = "Eng. Abdullah Al Nisat (0177235524)",
+            profileImageUri = prefs.getString("profile_image_uri", null)
         )
     }
 }

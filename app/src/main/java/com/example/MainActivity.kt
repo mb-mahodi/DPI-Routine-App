@@ -24,6 +24,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import com.example.ui.RoutineViewModel
 import com.example.ui.screens.*
 import com.example.ui.theme.BoldBlackNav
@@ -34,7 +37,6 @@ enum class Screen(val title: String, val icon: ImageVector) {
     HOME("Home", Icons.Default.Home),
     TIMETABLE("Today", Icons.Default.CalendarToday),
     SUBJECTS("Subjects", Icons.Default.AutoStories),
-    TEACHERS("Teachers", Icons.Default.People),
     PROFILE("Profile", Icons.Default.Person)
 }
 
@@ -55,40 +57,46 @@ class MainActivity : ComponentActivity() {
                     currentScreen = Screen.HOME
                 }
 
-                Scaffold(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(SoftBackground),
-                    contentWindowInsets = WindowInsets.statusBars,
-                    bottomBar = {
-                        BoldBlackBottomNavigation(
-                            currentScreen = currentScreen,
-                            onSelectScreen = { currentScreen = it }
-                        )
-                    }
-                ) { innerPadding ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
-                            .background(SoftBackground)
-                    ) {
-                        when (currentScreen) {
-                            Screen.HOME -> HomeScreen(
-                                viewModel = viewModel,
-                                onNavigateToTimetable = { currentScreen = Screen.TIMETABLE },
-                                onNavigateToSubjects = { currentScreen = Screen.SUBJECTS },
-                                onNavigateToTeachers = { currentScreen = Screen.TEACHERS },
-                                onNavigateToProfile = { currentScreen = Screen.PROFILE }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    // Custom Wallpaper Background Image (asynchronously loaded for fast surface sync)
+                    coil.compose.AsyncImage(
+                        model = R.drawable.bg_wallpaper,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    Scaffold(
+                        modifier = Modifier.fillMaxSize(),
+                        containerColor = Color.Transparent,
+                        contentWindowInsets = WindowInsets.statusBars,
+                        bottomBar = {
+                            BoldBlackBottomNavigation(
+                                currentScreen = currentScreen,
+                                onSelectScreen = { currentScreen = it }
                             )
-                            Screen.TIMETABLE -> TimetableScreen(viewModel = viewModel)
-                            Screen.SUBJECTS -> SubjectsScreen(viewModel = viewModel)
-                            Screen.TEACHERS -> TeachersScreen(viewModel = viewModel)
-                            Screen.PROFILE -> ProfileScreen(
-                                viewModel = viewModel,
-                                onNavigateToSubjects = { currentScreen = Screen.SUBJECTS },
-                                onNavigateToTimetable = { currentScreen = Screen.TIMETABLE }
-                            )
+                        }
+                    ) { innerPadding ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(innerPadding)
+                        ) {
+                            when (currentScreen) {
+                                Screen.HOME -> HomeScreen(
+                                    viewModel = viewModel,
+                                    onNavigateToTimetable = { currentScreen = Screen.TIMETABLE },
+                                    onNavigateToSubjects = { currentScreen = Screen.SUBJECTS },
+                                    onNavigateToProfile = { currentScreen = Screen.PROFILE }
+                                )
+                                Screen.TIMETABLE -> TimetableScreen(viewModel = viewModel)
+                                Screen.SUBJECTS -> SubjectsScreen(viewModel = viewModel)
+                                Screen.PROFILE -> ProfileScreen(
+                                    viewModel = viewModel,
+                                    onNavigateToSubjects = { currentScreen = Screen.SUBJECTS },
+                                    onNavigateToTimetable = { currentScreen = Screen.TIMETABLE }
+                                )
+                            }
                         }
                     }
                 }
