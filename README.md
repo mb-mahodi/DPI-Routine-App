@@ -6,6 +6,10 @@ An official, modern Android application for **Daffodil Polytechnic Institute (DP
 
 ---
 
+app poto1.jpeg
+
+---
+
 
 ## 🛠️ Tech Stack & Architecture
 
